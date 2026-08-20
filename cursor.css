@@ -1,0 +1,185 @@
+/* Custom Cartoon Eye Cursor */
+
+body.custom-cursor-active,
+body.custom-cursor-active * {
+  cursor: none !important;
+}
+
+/* Touch devices: keep native cursor and hide custom eyes */
+@media (hover: none), (pointer: coarse) {
+  body.custom-cursor-active,
+  body.custom-cursor-active * {
+    cursor: auto !important;
+  }
+
+  #custom-cursor {
+    display: none !important;
+  }
+}
+
+#custom-cursor {
+  --eye-w: 12px;
+  --eye-h: 18px;
+  --eye-gap: 8px;
+  --pupil-w: 5.5px;
+  --pupil-h: 9.5px;
+  --highlight: 1px;
+  --max-pupil-offset: 5px;
+
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2147483647;
+  pointer-events: none;
+  user-select: none;
+  transform: translate3d(-50%, -50%, 0);
+}
+
+#custom-cursor .eye-pair {
+  display: flex;
+  gap: var(--eye-gap);
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform-origin: center;
+}
+
+#custom-cursor .eye {
+  width: var(--eye-w);
+  height: var(--eye-h);
+  background: #ffffff;
+  border-radius: 999px;
+  position: relative;
+  overflow: hidden;
+  transform-origin: center;
+  transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1),
+    filter 0.15s ease-out;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.03);
+}
+
+#custom-cursor .pupil {
+  position: absolute;
+  width: var(--pupil-w);
+  height: var(--pupil-h);
+  background: #000000;
+  border-radius: 50%;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(8deg);
+  will-change: transform;
+  pointer-events: none;
+  transition: transform 0.08s ease-out;
+}
+
+#custom-cursor .pupil::after {
+  content: "";
+  position: absolute;
+  width: var(--highlight);
+  height: var(--highlight);
+  background: #ffffff;
+  border-radius: 50%;
+  right: 14%;
+  bottom: 16%;
+}
+
+/* Hover: curious / excited */
+#custom-cursor.hover-state .eye-pair {
+  transform: scale(1.18);
+}
+
+#custom-cursor.hover-state .eye {
+  filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.65));
+}
+
+#custom-cursor.hover-state .pupil {
+  transform: translate(-50%, -50%) rotate(8deg) scale(1.12) !important;
+}
+
+/* Click: squint / effort */
+#custom-cursor.click-state .eye-pair {
+  transform: scaleY(0.65) scaleX(1.12);
+}
+
+#custom-cursor.click-state .eye {
+  transform: scaleY(0.62) scaleX(1.05);
+}
+
+/* Blink */
+@keyframes eye-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.06);
+  }
+}
+
+#custom-cursor .eye.blinking {
+  animation: eye-blink 180ms ease-in-out;
+  transform-origin: center;
+}
+
+/* Text input mode: single smaller eye */
+#custom-cursor.text-mode .eye-pair {
+  gap: 0;
+}
+
+#custom-cursor.text-mode .eye:nth-child(2) {
+  display: none;
+}
+
+#custom-cursor.text-mode .eye:first-child {
+  transform: scale(0.8);
+}
+
+/* Loading mode: pupil orbits */
+@keyframes pupil-orbit {
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg) translateX(2.5px)
+      rotate(0deg);
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(360deg) translateX(2.5px)
+      rotate(-360deg);
+  }
+}
+
+#custom-cursor.loading-mode .pupil {
+  animation: pupil-orbit 1.5s linear infinite;
+}
+
+/* Not-allowed: half-closed sleepy */
+#custom-cursor.not-allowed-mode .eye-pair {
+  transform: scaleY(0.7);
+}
+
+#custom-cursor.not-allowed-mode .eye {
+  transform: scaleY(0.55);
+}
+
+#custom-cursor.not-allowed-mode .pupil {
+  transform: translate(-50%, 25%) scale(0.85) rotate(8deg) !important;
+}
+
+/* Reduced motion: disable blink and bouncy states, keep basic follow */
+@media (prefers-reduced-motion: reduce) {
+  #custom-cursor .eye-pair,
+  #custom-cursor .eye,
+  #custom-cursor .pupil {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  #custom-cursor.hover-state .eye-pair,
+  #custom-cursor.click-state .eye-pair,
+  #custom-cursor.not-allowed-mode .eye-pair {
+    transform: none !important;
+  }
+
+  #custom-cursor.hover-state .pupil,
+  #custom-cursor.not-allowed-mode .pupil {
+    transform: translate(-50%, -50%) rotate(8deg) !important;
+  }
+}
